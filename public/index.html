@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEHÉR – online társasjáték</title>
+<meta name="description" content="A FEHÉR (Undercover, Mr. White) szókitalálós társasjáték online változata. Hozz létre egy szobát, küldd el a kódot, és játsszatok bárhonnan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b3fd0'/%3E%3Crect x='8' y='5' width='16' height='22' rx='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b3fd0;--deep:#1a2899;--deeper:#121d78;--ink:#fff;--card:#fff;--cink:#10173f;--muted:#c9d0ff;--sun:#ffd84a;--red:#ff6b4a;--line:rgba(255,255,255,.25)}
+@media (prefers-color-scheme:dark){:root{--bg:#141d6e;--deep:#0d1452;--deeper:#090f3d;--muted:#aab3f0;--line:rgba(255,255,255,.18)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;line-height:1.08;margin:0 0 .5em}
+h2{font-size:clamp(22px,4.5vw,32px)}h3{font-size:18px}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:46px;border-radius:14px;border:2px solid transparent;padding:9px 18px;font-weight:700}
+.b1{background:var(--sun);color:var(--cink)}.b2{background:transparent;color:var(--ink);border-color:var(--line)}.b3{background:var(--card);color:var(--cink)}.bd{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--deeper);color:var(--ink);padding:8px 12px;width:100%}
+label{font-weight:700;display:block;margin-bottom:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 60px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
+.panel{background:var(--deep);border-radius:20px;padding:18px;margin-bottom:16px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.err{color:var(--sun);font-weight:700;min-height:1.4em;margin:6px 0 0}
+[hidden]{display:none!important}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;margin-left:6px;white-space:nowrap}
+.tag.w{background:#fff;color:var(--cink)}.tag.u{background:var(--red);color:#fff}.tag.c{background:var(--sun);color:var(--cink)}.tag.h{background:transparent;border:1px solid var(--line);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;max-width:1180px;margin:0 auto}
+.logo{font:800 20px Unbounded,sans-serif;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{font-style:normal;background:var(--card);color:var(--cink);border-radius:6px;padding:1px 8px}
+.net{font-size:14px;color:var(--muted)}
+.net.off{color:var(--sun);font-weight:700}
+</style>
+<header>
+  <a class="logo" href="/"><i>F</i>FEHÉR</a>
+  <div class="row" style="flex:0 1 auto;gap:12px"><span class="net" id="net">Kapcsolódás…</span><button class="b2" id="openRules" style="min-height:42px;padding:6px 14px">Szabályok</button></div>
+</header>
+
+<main class="wrap">
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;margin:16px 0 30px}
+.hero h1{font-size:clamp(32px,6vw,52px)}
+.fan{position:relative;height:300px}
+.pc{position:absolute;width:160px;height:228px;border-radius:18px;background:var(--card);color:var(--cink);display:grid;place-items:center;box-shadow:0 18px 40px rgba(5,10,60,.35);font:800 20px Unbounded,sans-serif;text-align:center;padding:14px}
+.pc small{display:block;font:600 12px Figtree,sans-serif;color:#6b72a8;margin-bottom:6px}
+.pc.a{left:4%;top:34px;transform:rotate(-12deg)}.pc.b{left:30%;top:8px;transform:rotate(3deg)}.pc.c{left:54%;top:44px;transform:rotate(14deg);color:#e6e9f8;font-size:24px}
+.entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.fan{height:240px;max-width:340px;width:100%;margin:0 auto}.pc{width:130px;height:186px;font-size:16px}}
+</style>
+<section id="scr-home" hidden>
+  <div class="hero">
+    <div>
+      <h1>Mindenki tudja a szót. Egyvalaki nem.</h1>
+      <p>Online szókitalálós társasjáték 3–20 főnek. Hozz létre egy szobát, küldd el a kódot a barátaidnak, és játsszatok, akárhol vagytok a világon. Mindenki a saját telefonján vagy gépén kapja meg a titkos szavát, a FEHÉR pedig üres kártyát kap, és blöfföl.</p>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <div class="pc a"><div><small>a szavad</small>tengerpart</div></div>
+      <div class="pc b"><div><small>a szavad</small>tengerpart</div></div>
+      <div class="pc c">FEHÉR</div>
+    </div>
+  </div>
+  <div class="panel" style="max-width:520px">
+    <label for="nameIn">A neved</label>
+    <input id="nameIn" maxlength="20" placeholder="pl. Anna" autocomplete="nickname">
+  </div>
+  <div class="entry">
+    <div class="panel">
+      <h3>Új szoba</h3>
+      <p class="muted small" style="margin-top:0">Te leszel a házigazda: te állítod be a játékot és te indítod a köröket.</p>
+      <button class="b1" id="createBtn" style="width:100%">Szoba létrehozása</button>
+    </div>
+    <div class="panel">
+      <h3>Belépés kóddal</h3>
+      <form id="joinForm" class="row">
+        <input id="codeIn" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Szobakód" style="flex:1 1 110px;font:800 20px Unbounded,sans-serif;letter-spacing:.12em;text-transform:uppercase">
+        <button class="b3" style="flex:1 1 110px">Belépés</button>
+      </form>
+    </div>
+  </div>
+  <p class="err" id="homeErr" role="alert"></p>
+</section>
+
+<style>
+.room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:920px){.room{grid-template-columns:minmax(0,1fr)}}
+.codebox{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.code{font:800 clamp(34px,7vw,48px) Unbounded,sans-serif;letter-spacing:.12em;background:var(--card);color:var(--cink);border-radius:16px;padding:6px 18px}
+.plist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.plist li{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;min-height:50px}
+.plist .nm{flex:1;font-weight:700;overflow-wrap:anywhere}
+.plist .off{opacity:.5}
+.plist button{min-height:38px;padding:4px 12px;font-size:14px}
+.pts{font:800 16px Unbounded,sans-serif;color:var(--sun)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+</style>
+<section id="scr-room" hidden>
+<div class="room">
+<div>
+
+  <div id="v-lobby" hidden>
+    <div class="panel codebox">
+      <div><div class="muted small">Szobakód</div><div class="code" id="lCode"></div></div>
+      <div style="flex:1 1 260px">
+        <p style="margin:0 0 8px">Küldd el a linket a többieknek, vagy mondd meg nekik a kódot.</p>
+        <div class="row"><button class="b3" id="copyLink">Link másolása</button></div>
+        <p class="muted small" id="linkTxt" style="margin:8px 0 0;overflow-wrap:anywhere"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 id="lCount">Játékosok</h3>
+      <ul class="plist" id="lPlayers"></ul>
+      <p class="muted small" style="margin:10px 0 0">A beszédsorrend a belépés sorrendjét követi. A kezdőt minden játéknál a gép sorsolja.</p>
+    </div>
+    <div class="panel">
+      <h3>Beállítások</h3>
+      <div class="set" id="setBox">
+        <div><label for="sW">FEHÉR játékosok</label><select id="sW"><option>1</option><option>2</option><option>3</option></select></div>
+        <div><label for="sU">Beépítettek <span class="muted small">(hasonló szót kapnak)</span></label><select id="sU"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+        <div><label for="sCat">Témakör</label><select id="sCat"></select></div>
+        <div><label for="sSec">Idő egy szóra</label><select id="sSec"><option value="0">korlátlan</option><option value="30">30 mp</option><option value="45">45 mp</option><option value="60">60 mp</option><option value="90">90 mp</option></select></div>
+      </div>
+      <p class="muted small" id="setNote" style="margin:10px 0 0"></p>
+    </div>
+    <button class="b1" id="startBtn" style="width:100%">Játék indítása</button>
+    <p class="muted" id="waitTxt" style="text-align:center"></p>
+    <p class="err" id="lobbyErr" role="alert"></p>
+  </div>
+
+<style>
+.gtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.gtop h2{margin:0}
+.timer{font:800 22px Unbounded,sans-serif;background:var(--card);color:var(--cink);border-radius:12px;padding:4px 14px;min-width:3.6em;text-align:center}
+.timer.low{background:var(--red);color:#fff}
+.gmain{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:600px){.gmain{grid-template-columns:minmax(0,1fr)}}
+.card{width:100%;max-width:220px;aspect-ratio:5/7;border-radius:20px;background:var(--card);color:var(--cink);display:grid;place-items:center;padding:16px;box-shadow:0 18px 40px rgba(5,10,60,.4);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;text-align:center;margin:0 auto}
+.card.down{background:repeating-linear-gradient(45deg,#fff 0 12px,#eef0fb 12px 24px)}
+.card .back{font:800 20px Unbounded,sans-serif;color:#c8cdf0}
+.card small{display:block;font-weight:700;color:#6b72a8;margin-bottom:8px}
+.card .word{font:800 clamp(20px,4vw,26px) Unbounded,sans-serif;overflow-wrap:anywhere}
+.card .white{font:800 26px Unbounded,sans-serif;color:#dfe3f7}
+.card .wtext{color:#6b72a8;font-weight:700;margin-top:8px;font-size:15px}
+.cardhint{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
+.act{background:var(--card);color:var(--cink);border-radius:20px;padding:18px}
+.act h3{margin-bottom:6px}
+.act .muted{color:#5a6196}
+.act input{background:#f1f2fb;color:var(--cink);border-color:#cfd3ef}
+.act .err{color:#c22e10}
+.act .b2{color:var(--cink);border-color:#cfd3ef}
+.votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.votes button{background:#eef0fb;color:var(--cink);overflow-wrap:anywhere}
+.votes button.sel{background:var(--cink);color:#fff}
+.hostbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hostbar button{min-height:40px;font-size:14px;padding:6px 12px}
+.board{width:100%;border-collapse:collapse}
+.board th,.board td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.board th{font-size:13px;color:var(--muted);font-weight:600}
+.board td.pn{font-weight:700;overflow-wrap:anywhere;width:34%}
+.board tr.now td{background:rgba(255,216,74,.14)}
+.board tr.dead td{opacity:.55}
+.board .cl{font-weight:600}
+.board .skip{color:var(--muted);font-style:italic}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5ef08f;margin-right:6px;vertical-align:middle}
+.dot.off{background:#8a90bd}
+.ok{color:#5ef08f;font-weight:700;font-size:13px;margin-left:6px}
+</style>
+  <div id="v-game" hidden>
+    <div class="gtop">
+      <h2 id="gTitle"></h2>
+      <div class="row" style="flex:0 0 auto"><span class="muted" id="gSub"></span><span class="timer" id="timer" hidden></span></div>
+    </div>
+    <div class="gmain">
+      <div>
+        <div class="card down" id="myCard" tabindex="0" role="button" aria-label="Tartsd lenyomva a kártyád megnézéséhez"></div>
+        <p class="cardhint" id="cardHint">Tartsd lenyomva a kártyát a szavad megnézéséhez.</p>
+      </div>
+      <div class="act" id="act">
+        <div id="aClue" hidden>
+          <h3>Te jössz!</h3>
+          <p class="muted" style="margin:0 0 10px">Írj egy szót, ami a titkos szavadhoz kapcsolódik. Ne legyen túl árulkodó!</p>
+          <form id="clueForm" class="row"><input id="clueIn" maxlength="30" autocomplete="off" placeholder="Egy szó" style="flex:3 1 160px"><button class="b1" style="flex:1 1 90px">Küldés</button></form>
+          <p class="err" id="clueErr" role="alert"></p>
+        </div>
+        <div id="aWait" hidden><h3 id="waitTitle"></h3><p class="muted" id="waitBody" style="margin:0"></p></div>
+        <div id="aVote" hidden>
+          <h3 id="voteTitle">Kire szavazol?</h3>
+          <p class="muted" id="voteBody" style="margin:0"></p>
+          <div class="votes" id="voteGrid"></div>
+          <p class="err" id="voteErr" role="alert"></p>
+        </div>
+        <div id="aGuess" hidden>
+          <h3>Kiestél, de még nyerhetsz!</h3>
+          <p class="muted" style="margin:0 0 10px">Te voltál a FEHÉR. Egyszer tippelhetsz a civilek titkos szavára. Ha eltalálod, te nyersz.</p>
+          <form id="guessForm" class="row"><input id="guessIn" maxlength="40" autocomplete="off" placeholder="A tipped" style="flex:3 1 160px"><button class="b1" style="flex:1 1 90px">Tippelek</button></form>
+          <p class="err" id="guessErr" role="alert"></p>
+        </div>
+        <div class="hostbar" id="hostBar" hidden></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3>Elhangzott szavak</h3>
+      <div style="overflow-x:auto"><table class="board" id="board"></table></div>
+    </div>
+  </div>
+
+<style>
+.res{text-align:center;padding:6px 0 10px}
+.res h2{font-size:clamp(28px,5vw,40px)}
+.words{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.words div{background:var(--card);color:var(--cink);border-radius:16px;padding:10px 18px;min-width:150px}
+.words small{display:block;color:#6b72a8;font-weight:700}
+.words b{font:800 20px Unbounded,sans-serif}
+</style>
+  <div id="v-end" hidden>
+    <div class="res"><h2 id="eTitle"></h2><p id="eText" style="margin:0"></p><div class="words" id="eWords"></div></div>
+    <div class="panel"><h3>Szerepek és pontok</h3><ul class="plist" id="ePlayers"></ul>
+      <p class="muted small" style="margin:10px 0 0">Nyertes civil: 2 pont · nyertes beépített: 10 pont · nyertes FEHÉR: 6 pont.</p></div>
+    <div class="row" id="eHost"><button class="b1" id="againBtn">Új játék</button><button class="b2" id="toLobby">Beállítások módosítása</button><button class="b2" id="resetPts">Pontok nullázása</button></div>
+    <p class="muted" id="eWait" style="text-align:center"></p>
+    <p class="err" id="endErr" role="alert"></p>
+  </div>
+
+</div>
+
+<style>
+aside.chat{background:var(--deep);border-radius:20px;padding:14px;display:flex;flex-direction:column;height:min(640px,calc(100vh - 110px));position:sticky;top:12px}
+@media(max-width:920px){aside.chat{height:440px;position:static}}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;margin:6px 0 10px}
+.msg{background:var(--bg);border-radius:12px;padding:6px 10px;overflow-wrap:anywhere;font-size:15px}
+.msg b{color:var(--sun)}
+.msg.sys{background:transparent;color:var(--muted);font-size:14px;padding:2px 4px}
+.msg.mine{background:var(--card);color:var(--cink)}.msg.mine b{color:var(--bg)}
+</style>
+<aside class="chat" aria-label="Csevegés">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0;flex:0 1 auto">Csevegés</h3><button class="b2" id="leaveBtn" style="flex:0 0 auto;min-height:38px;padding:4px 12px;font-size:14px">Kilépés</button></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form id="chatForm" class="row"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Üzenet…" aria-label="Üzenet" style="flex:3 1 150px"><button class="b3" style="flex:0 0 auto">Küld</button></form>
+</aside>
+</div>
+</section>
+
+<style>
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--cink);max-width:min(600px,92vw);padding:24px;max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(6,10,50,.65)}
+dialog li{margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card);color:var(--cink);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9;max-width:90vw}
+</style>
+<dialog id="rules">
+  <h3>A FEHÉR szabályai</h3>
+  <ol>
+    <li>Mindenki kap egy titkos szót, csak a <b>FEHÉR</b> kap üres kártyát. Ha vannak beépítettek, ők egy hasonló, de másik szót kapnak, és nem tudják, hogy beépítettek.</li>
+    <li>Sorban mindenki beír <b>egy</b> szót, ami a titkos szavához kapcsolódik. Ne legyen túl árulkodó, mert a FEHÉR kitalálhatja, de ne is túl homályos, mert gyanús leszel. Ismételni nem lehet.</li>
+    <li>Ha mindenki mondott szót, a csevegőben (vagy hívásban) megbeszélitek, majd mindenki szavaz. Aki a legtöbb szavazatot kapja, kiesik, és kiderül a szerepe. Döntetlennél csak a holtversenyben állókra lehet újraszavazni; ha ismét döntetlen, senki nem esik ki.</li>
+    <li>Ha a FEHÉR esik ki, egyszer tippelhet a civilek szavára. Ha eltalálja, ő nyer.</li>
+    <li>A civilek nyernek, ha minden FEHÉR és beépített kiesett. Ha már csak egy civil maradt, a FEHÉR és a beépítettek nyernek.</li>
+    <li>A FEHÉR soha nem kezd: a gép úgy sorsolja a kezdőt.</li>
+  </ol>
+  <button class="b1" id="closeRules" style="width:100%">Értem</button>
+</dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ss = { get(k){try{return sessionStorage.getItem('feher.'+k)}catch(e){return null}}, set(k,v){try{v==null?sessionStorage.removeItem('feher.'+k):sessionStorage.setItem('feher.'+k,v)}catch(e){}} };
+const ls = { get(k){try{return localStorage.getItem('feher.'+k)}catch(e){return null}}, set(k,v){try{localStorage.setItem('feher.'+k,v)}catch(e){}} };
+const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2,'0')).join('');
+let token = ss.get('token'); if (!token) { token = hex(16); ss.set('token', token); }
+const ROLE = { c:'civil', u:'beépített', w:'FEHÉR' };
+
+let S = null, offset = 0, wasMyTurn = false;
+const sock = io({ transports: ['websocket', 'polling'] });
+
+/* ---------- induló állapot ---------- */
+const urlCode = (location.pathname.match(/^\/([A-Za-z]{4})$/) || [])[1] || new URLSearchParams(location.search).get('r') || '';
+$('nameIn').value = ls.get('name') || '';
+if (urlCode) $('codeIn').value = urlCode.toUpperCase();
+function showHome(){ $('scr-home').hidden = false; $('scr-room').hidden = true; document.title = 'FEHÉR – online társasjáték'; }
+showHome();
+
+function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,3500); }
+
+sock.on('connect', () => {
+  $('net').textContent = 'Kapcsolódva'; $('net').classList.remove('off');
+  const room = ss.get('room');
+  if (room) sock.emit('join', { code: room, token, name: ls.get('name') || '' }, r => { if (r && r.err) { ss.set('room', null); S = null; showHome(); $('homeErr').textContent = r.err; } });
+});
+sock.on('disconnect', () => { $('net').textContent = 'Nincs kapcsolat, újrapróbálom…'; $('net').classList.add('off'); });
+sock.on('bye', msg => { ss.set('room', null); S = null; showHome(); $('homeErr').textContent = msg; });
+sock.on('state', st => { S = st; offset = st.now - Date.now(); render(); });
+
+function getName(){
+  const n = $('nameIn').value.trim();
+  if (!n) { $('homeErr').textContent = 'Előbb add meg a neved.'; $('nameIn').focus(); return null; }
+  ls.set('name', n); $('homeErr').textContent = ''; return n;
+}
+function entered(r){
+  if (r && r.err) { $('homeErr').textContent = r.err; return; }
+  ss.set('room', r.code);
+  history.replaceState(null, '', '/' + r.code);
+}
+$('createBtn').onclick = () => { const name = getName(); if (name) sock.emit('create', { name, token }, entered); };
+$('joinForm').onsubmit = e => {
+  e.preventDefault(); const name = getName(); if (!name) return;
+  const code = $('codeIn').value.trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) { $('homeErr').textContent = 'A szobakód 4 betű.'; return; }
+  sock.emit('join', { code, name, token }, entered);
+};
+
+/* ---------- kártya ---------- */
+let cardOpen = false;
+function cardFace(){
+  if (!S || !S.me.inGame) return '<div><div class="white">—</div><div class="wtext">Ebben a játékban nézőként veszel részt.</div></div>';
+  if (S.me.white) return '<div><div class="white">FEHÉR</div><div class="wtext">Nincs szavad.<br>Te vagy a FEHÉR.</div></div>';
+  return '<div><small>A titkos szavad</small><div class="word">' + esc(S.me.word) + '</div></div>';
+}
+function setCard(v){ cardOpen = v; const el=$('myCard'); el.classList.toggle('down', !v); el.innerHTML = v ? cardFace() : '<div class="back">FEHÉR</div>'; }
+{
+  const el = $('myCard');
+  el.onpointerdown = e => { e.preventDefault(); try{el.setPointerCapture(e.pointerId)}catch(x){} setCard(true); };
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = () => cardOpen && setCard(false);
+  el.oncontextmenu = e => e.preventDefault();
+  el.onkeydown = e => { if (e.key===' '||e.key==='Enter') { e.preventDefault(); setCard(!cardOpen); } };
+  el.onblur = () => cardOpen && setCard(false);
+  setCard(false);
+}
+
+/* ---------- megjelenítés ---------- */
+const nameOf = id => { const p = S.players.find(x => x.id === id); return p ? p.name : '?'; };
+const isMe = id => S && S.me.id === id;
+
+function render(){
+  if (!S) return showHome();
+  $('scr-home').hidden = true; $('scr-room').hidden = false;
+  const ph = S.phase;
+  $('v-lobby').hidden = ph !== 'lobby';
+  $('v-game').hidden = !['clues','vote','guess'].includes(ph);
+  $('v-end').hidden = ph !== 'end';
+  if (ph === 'lobby') renderLobby();
+  else if (ph === 'end') renderEnd();
+  else renderGame();
+  renderChat();
+  const myTurn = ph === 'clues' && S.game && S.game.speak[S.game.turn] === S.me.id;
+  if (myTurn && !wasMyTurn) { try { navigator.vibrate && navigator.vibrate(200); } catch(e){} setTimeout(()=>$('clueIn').focus(), 50); }
+  wasMyTurn = myTurn;
+  const needMe = myTurn || (ph==='vote' && S.me.alive && !S.game.myVote) || (ph==='guess' && S.game.guesser===S.me.id);
+  document.title = (needMe ? '● Te jössz – ' : '') + 'FEHÉR · ' + S.code;
+}
+
+function playerRow(p, extra){
+  return `<li class="${p.on?'':'off'}"><span class="dot ${p.on?'':'off'}" aria-label="${p.on?'online':'offline'}"></span><span class="nm">${esc(p.name)}${isMe(p.id)?' <span class="tag h">te</span>':''}${p.host?' <span class="tag h">házigazda</span>':''}${extra||''}</span>`;
+}
+
+function renderLobby(){
+  const host = S.me.host;
+  $('lCode').textContent = S.code;
+  $('linkTxt').textContent = location.origin + '/' + S.code;
+  const on = S.players.filter(p => p.on).length;
+  $('lCount').textContent = `Játékosok (${on} online)`;
+  $('lPlayers').innerHTML = S.players.map(p => playerRow(p) + `<span class="pts">${p.score}</span>` + (host && !isMe(p.id) ? `<button class="b2" data-kick="${esc(p.id)}" aria-label="${esc(p.name)} eltávolítása">Eltávolít</button>` : '') + '</li>').join('');
+  $('lPlayers').querySelectorAll('[data-kick]').forEach(b => b.onclick = () => sock.emit('host', { action:'kick', id:b.dataset.kick }));
+  if (!$('sCat').options.length) $('sCat').innerHTML = S.cats.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('');
+  const st = S.settings, map = { sW:st.w, sU:st.u, sCat:st.cat, sSec:st.clueSec };
+  for (const k in map) { const el=$(k); if (document.activeElement !== el) el.value = String(map[k]); el.disabled = !host; }
+  const mi = Math.floor((Math.max(on,3)-1)/2);
+  $('setNote').textContent = (host ? '' : 'A beállításokat a házigazda módosíthatja. ') + `${on} játékosnál legfeljebb ${mi} FEHÉR és beépített lehet összesen.`;
+  $('startBtn').hidden = !host;
+  $('waitTxt').textContent = host ? '' : `Várjuk, hogy ${nameOf(S.players.find(p=>p.host)?.id)} elindítsa a játékot.`;
+}
+['sW','sU','sCat','sSec'].forEach(id => $(id).onchange = () => sock.emit('settings', { w:+$('sW').value, u:+$('sU').value, cat:+$('sCat').value, clueSec:+$('sSec').value }));
+$('startBtn').onclick = () => sock.emit('start', {}, r => { $('lobbyErr').textContent = r && r.err ? r.err : ''; });
+$('copyLink').onclick = () => {
+  const t = location.origin + '/' + S.code;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Link kimásolva.'), () => toast('Másold ki kézzel: ' + t));
+};
+
+function renderGame(){
+  const g = S.game, ph = S.phase, me = S.me;
+  const cur = g.speak[g.turn];
+  $('gTitle').textContent = `${S.round}. kör`;
+  $('gSub').textContent = ph==='clues' ? 'Szavak' : ph==='vote' ? (g.revote ? 'Újraszavazás' : 'Szavazás') : 'A FEHÉR tippel';
+  $('cardHint').textContent = me.inGame ? (me.alive ? 'Tartsd lenyomva a kártyát a szavad megnézéséhez.' : 'Kiestél, de nézheted a játékot és csevegni is tudsz.') : 'Most nézőként vagy itt, a következő játékban már te is kapsz kártyát.';
+  ['aClue','aWait','aVote','aGuess'].forEach(id => $(id).hidden = true);
+
+  if (ph === 'clues') {
+    if (cur === me.id) $('aClue').hidden = false;
+    else { $('aWait').hidden = false; $('waitTitle').textContent = `Most ${nameOf(cur)} következik`; $('waitBody').textContent = me.alive ? 'Figyeld, mit ír, és gondold ki a saját szavadat.' : 'A kör szavai a lenti táblázatban jelennek meg.'; }
+  } else if (ph === 'vote') {
+    $('aVote').hidden = false;
+    const alive = S.players.filter(p => p.alive), voted = alive.filter(p => p.voted).length;
+    $('voteTitle').textContent = me.alive ? (g.myVote ? `A szavazatod: ${nameOf(g.myVote)}` : 'Kire szavazol?') : 'Szavazás folyik';
+    $('voteBody').textContent = `${voted} / ${alive.length} játékos szavazott.` + (me.alive ? ' Amíg nem szavazott mindenki, módosíthatsz.' : '');
+    $('voteGrid').innerHTML = me.alive ? g.cands.filter(id => id !== me.id).map(id => `<button data-v="${esc(id)}" class="${g.myVote===id?'sel':''}">${esc(nameOf(id))}</button>`).join('') : '';
+    $('voteGrid').querySelectorAll('[data-v]').forEach(b => b.onclick = () => sock.emit('vote', { target:b.dataset.v }, r => { $('voteErr').textContent = r && r.err ? r.err : ''; }));
+  } else if (ph === 'guess') {
+    if (g.guesser === me.id) $('aGuess').hidden = false;
+    else { $('aWait').hidden = false; $('waitTitle').textContent = `${nameOf(g.guesser)} a FEHÉR volt!`; $('waitBody').textContent = 'Most egyszer tippelhet a titkos szóra. Ha eltalálja, ő nyer.'; }
+  }
+
+  const hb = $('hostBar');
+  if (me.host) {
+    const btns = [];
+    if (ph==='clues') btns.push(['skip', `${nameOf(cur)} kihagyása`]);
+    if (ph==='vote') btns.push(['closeVote','Szavazás lezárása most']);
+    if (ph==='guess') btns.push(['skipGuess','Tipp kihagyása']);
+    btns.push(['abort','Játék lezárása']);
+    hb.innerHTML = '<span class="muted small" style="flex-basis:100%">Házigazdaként:</span>' + btns.map(b => `<button class="b2" data-a="${b[0]}">${esc(b[1])}</button>`).join('');
+    hb.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { if (b.dataset.a==='abort' && !b.dataset.sure) { b.dataset.sure='1'; b.textContent='Biztosan lezárod? Koppints újra'; return; } sock.emit('host', { action:b.dataset.a }); });
+    hb.hidden = false;
+  } else hb.hidden = true;
+
+  const rounds = S.round;
+  let h = '<thead><tr><th>Játékos</th>' + Array.from({length:rounds},(_,i)=>`<th>${i+1}. kör</th>`).join('') + '</tr></thead><tbody>';
+  for (const id of g.seats) {
+    const p = S.players.find(x => x.id === id); if (!p) continue;
+    const cells = Array.from({length:rounds}, (_,i) => {
+      const c = g.clues.find(x => x.id === id && x.round === i+1);
+      if (c) return c.text ? `<td class="cl">${esc(c.text)}</td>` : '<td class="skip">kimaradt</td>';
+      if (ph==='clues' && i+1===rounds && id===cur) return '<td class="skip">gondolkodik…</td>';
+      return '<td></td>';
+    }).join('');
+    const status = !p.alive ? `<span class="tag ${p.role}">${ROLE[p.role]||'kiesett'}</span>` : (ph==='vote' && p.voted ? '<span class="ok">szavazott</span>' : '');
+    h += `<tr class="${id===cur&&ph==='clues'?'now':''} ${p.alive?'':'dead'}"><td class="pn"><span class="dot ${p.on?'':'off'}"></span>${esc(p.name)}${isMe(id)?' <span class="tag h">te</span>':''} ${status}</td>${cells}</tr>`;
+  }
+  $('board').innerHTML = h + '</tbody>';
+}
+$('clueForm').onsubmit = e => { e.preventDefault(); const v=$('clueIn').value.trim(); if(!v) return; sock.emit('clue', { text:v }, r => { if (r && r.err) $('clueErr').textContent = r.err; else { $('clueErr').textContent=''; $('clueIn').value=''; } }); };
+$('guessForm').onsubmit = e => { e.preventDefault(); const v=$('guessIn').value.trim(); if(!v) return; sock.emit('guess', { text:v }, r => { if (r && r.err) $('guessErr').textContent = r.err; else { $('guessErr').textContent=''; $('guessIn').value=''; } }); };
+
+function renderEnd(){
+  const g = S.game, res = g.result || {};
+  $('eTitle').textContent = res.title || 'Vége a játéknak';
+  $('eText').textContent = res.text || '';
+  $('eWords').innerHTML = g.words ? `<div><small>Civilek szava</small><b>${esc(g.words.civ)}</b></div>` + (g.words.und ? `<div><small>Beépítettek szava</small><b>${esc(g.words.und)}</b></div>` : '') : '';
+  const list = [...S.players].sort((a,b) => b.score - a.score);
+  $('ePlayers').innerHTML = list.map(p => playerRow(p, p.role ? ` <span class="tag ${p.role}">${ROLE[p.role]}</span>` : (p.inGame?'':' <span class="tag h">néző</span>')) + `<span class="pts">${p.score}</span></li>`).join('');
+  $('eHost').hidden = !S.me.host;
+  $('eWait').textContent = S.me.host ? '' : 'A házigazda indíthat új játékot.';
+}
+$('againBtn').onclick = () => sock.emit('start', {}, r => { $('endErr').textContent = r && r.err ? r.err : ''; });
+$('toLobby').onclick = () => sock.emit('host', { action:'lobby' });
+$('resetPts').onclick = () => sock.emit('host', { action:'resetScores' });
+
+/* ---------- csevegés ---------- */
+let chatKey = '';
+function renderChat(){
+  const key = S.chat.length + ':' + (S.chat.length ? S.chat[S.chat.length-1].t : 0);
+  if (key === chatKey) return; chatKey = key;
+  const box = $('msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = S.chat.map(m => m.sys ? `<div class="msg sys">${esc(m.text)}</div>` : `<div class="msg ${isMe(m.id)?'mine':''}"><b>${esc(m.name)}:</b> ${esc(m.text)}</div>`).join('');
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+$('chatForm').onsubmit = e => { e.preventDefault(); const v=$('chatIn').value.trim(); if(!v) return; sock.emit('chat', { text:v }); $('chatIn').value=''; };
+$('leaveBtn').onclick = () => {
+  const b = $('leaveBtn');
+  if (!b.dataset.sure) { b.dataset.sure='1'; b.textContent='Biztosan?'; setTimeout(()=>{ b.dataset.sure=''; b.textContent='Kilépés'; }, 3000); return; }
+  sock.emit('leave'); ss.set('room', null); location.href = '/';
+};
+
+/* ---------- időzítő ---------- */
+setInterval(() => {
+  const el = $('timer');
+  if (!S || !S.game || !S.game.deadline || !['clues','guess'].includes(S.phase)) { el.hidden = true; return; }
+  const left = Math.max(0, Math.ceil((S.game.deadline - (Date.now() + offset)) / 1000));
+  el.hidden = false; el.textContent = left + ' mp'; el.classList.toggle('low', left <= 10);
+}, 250);
+
+$('openRules').onclick = () => $('rules').showModal();
+$('closeRules').onclick = () => $('rules').close();
+}
+</script>
+</body>
+</html>
